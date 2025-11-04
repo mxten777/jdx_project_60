@@ -76,18 +76,19 @@ export default function AdminPage() {
         <Pencil className="w-7 h-7 text-white drop-shadow" /> 신조어 DB 관리
       </motion.h2>
       {/* 등록 폼 */}
-  <form onSubmit={handleSubmit(onAdd)} className="flex flex-col md:flex-row gap-2 mb-8 premium-card p-4">
-        <input {...register("word", { required: true })} placeholder="신조어" className="border-2 border-brand-light rounded-lg px-3 py-2 flex-1 text-lg" />
-        <input {...register("meaning", { required: true })} placeholder="뜻/설명" className="border-2 border-brand-light rounded-lg px-3 py-2 flex-1 text-lg" />
-        <input {...register("tags")} placeholder="태그(쉼표구분)" className="border-2 border-brand-light rounded-lg px-3 py-2 flex-1 text-lg" />
-        <button type="submit" className="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg flex items-center gap-1 text-lg">
+      <form onSubmit={handleSubmit(onAdd)}
+        className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-8 premium-card p-4 items-center">
+        <input {...register("word", { required: true })} placeholder="신조어" className="border-2 border-brand-light rounded-lg px-3 py-2 text-lg md:col-span-1" />
+        <input {...register("meaning", { required: true })} placeholder="뜻/설명" className="border-2 border-brand-light rounded-lg px-3 py-2 text-lg md:col-span-2" />
+        <input {...register("tags")} placeholder="태그(쉼표구분)" className="border-2 border-brand-light rounded-lg px-3 py-2 text-lg md:col-span-2" />
+        <button type="submit" className="bg-brand hover:bg-brand-dark text-white px-4 py-2 rounded-lg flex items-center gap-1 text-lg w-full md:w-auto md:col-span-1">
           <PlusCircle className="w-5 h-5" /> 등록
         </button>
       </form>
       {/* 목록/수정/승인 */}
       <ul className="space-y-4 mb-10">
         {zwords.map(z => (
-          <li key={z.id} className="premium-card p-5 flex flex-col md:flex-row md:items-center gap-2 relative group border-2 border-brand-light">
+          <li key={z.id} className="premium-card p-8 md:p-10 border border-brand/10 shadow-xl mb-8">
             {editingId === z.id ? (
               <form onSubmit={onEditSubmit} className="flex flex-col md:flex-row gap-2 flex-1">
                 <input value={editForm?.word || ''} onChange={e => setEditForm(f => f ? { ...f, word: e.target.value } : f)} className="border-2 border-brand-light rounded-lg px-2 py-1 flex-1 text-lg" />
@@ -97,26 +98,36 @@ export default function AdminPage() {
                 <button type="button" onClick={() => { setEditingId(null); setEditForm(null); setToast({ message: '수정이 취소되었습니다.', type: 'info' }); }} className="bg-gray-300 px-3 py-1 rounded">취소</button>
               </form>
             ) : (
-              <>
-                <div className="flex-1 font-semibold text-brand text-xl">{z.word}</div>
-                <div className="flex-1 text-gray-700 text-lg">{z.meaning}</div>
-                <div className="flex gap-1 flex-wrap">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-4 w-full items-start">
+                {/* 신조어 */}
+                <div className="font-bold text-brand text-xl md:text-2xl md:col-span-1 whitespace-nowrap flex items-center min-w-[6rem]">{z.word}</div>
+                {/* 뜻/설명 (2줄만 보이고, hover시 전체 툴팁) */}
+                <div className="text-gray-700 text-lg md:text-xl md:col-span-2 line-clamp-2 truncate flex items-center min-h-[2.5rem]" title={z.meaning}>{z.meaning}</div>
+                {/* 태그 (한 줄) */}
+                <div className="md:col-span-2 flex flex-wrap gap-2 items-center">
                   {z.tags.map((tag: string) => (
                     <span key={tag} className="premium-badge">#{tag}</span>
                   ))}
                 </div>
-                <div className="flex gap-2 items-center">
-                  {z.approved ? (
-                    <span className="flex items-center gap-1 text-green-600 font-bold"><CheckCircle className="w-5 h-5" /> 승인</span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-yellow-500 font-bold"><Clock className="w-5 h-5" /> 미승인</span>
-                  )}
-                  <button onClick={() => onApprove(z.id, !z.approved)} className={`px-2 py-1 rounded ${z.approved ? 'bg-gray-200 text-gray-500' : 'bg-green-500 text-white'}`}>{z.approved ? '비승인' : '승인'}</button>
+                {/* 구분선 */}
+                <div className="col-span-full border-t border-dashed border-brand/10 my-2"></div>
+                {/* 상태/액션 (아래 한 줄, 작고 은은하게) */}
+                <div className="md:col-start-2 md:col-span-4 flex flex-wrap gap-4 items-center justify-between text-sm mt-2">
+                  <div className="flex gap-3 items-center">
+                    {z.approved ? (
+                      <span className="flex items-center gap-1 text-green-600 font-medium"><CheckCircle className="w-4 h-4" /> 승인</span>
+                    ) : (
+                      <span className="flex items-center gap-1 text-gray-400 font-medium"><Clock className="w-4 h-4" /> 미승인</span>
+                    )}
+                    <button onClick={() => onApprove(z.id, !z.approved)} className={`px-2 py-1 rounded text-xs border ${z.approved ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-green-50 text-green-700 border-green-200'}`}>{z.approved ? '비승인' : '승인'}</button>
+                  </div>
+                  <div className="flex gap-2 items-center text-xs text-gray-400">
+                    <span>수정: {z.updatedAt}</span>
+                    <button onClick={() => onEdit(z.id)} className="text-blue-400 hover:underline px-2">수정</button>
+                    <button onClick={() => onDelete(z.id)} className="text-red-400 hover:underline px-2 flex items-center gap-1"><Trash2 className="w-4 h-4" />삭제</button>
+                  </div>
                 </div>
-                <div className="text-xs text-gray-400">수정: {z.updatedAt}</div>
-                <button onClick={() => onEdit(z.id)} className="text-blue-500 hover:underline px-2">수정</button>
-                <button onClick={() => onDelete(z.id)} className="text-red-500 hover:underline px-2 flex items-center gap-1"><Trash2 className="w-4 h-4" />삭제</button>
-              </>
+              </div>
             )}
           </li>
         ))}
